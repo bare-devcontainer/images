@@ -20,7 +20,7 @@ variants:
       # renovate: datasource=node-version depName=node versioning=node
       NODE_VERSION: "26.14.0"
       # renovate: datasource=npm depName=corepack versioning=semver
-      COREPACK_VERSION: "0.36.0"
+      COREPACK_VERSION: "0.37.0"
 
   - variant: "26-bookworm"
     tags:
@@ -33,7 +33,7 @@ variants:
       # renovate: datasource=node-version depName=node versioning=node
       NODE_VERSION: "26.14.0"
       # renovate: datasource=npm depName=corepack versioning=semver
-      COREPACK_VERSION: "0.36.0"
+      COREPACK_VERSION: "0.37.0"
 
   - variant: "24-trixie"
     tags:
@@ -48,7 +48,7 @@ variants:
       # renovate: datasource=node-version depName=node versioning=node
       NODE_VERSION: "24.23.0"
       # renovate: datasource=npm depName=corepack versioning=semver
-      COREPACK_VERSION: "0.36.0"
+      COREPACK_VERSION: "0.37.0"
 
   - variant: "24-bookworm"
     tags:
@@ -60,4 +60,4 @@ variants:
       # renovate: datasource=node-version depName=node versioning=node
       NODE_VERSION: "24.23.0"
       # renovate: datasource=npm depName=corepack versioning=semver
-      COREPACK_VERSION: "0.36.0"
+      COREPACK_VERSION: "0.37.0"
