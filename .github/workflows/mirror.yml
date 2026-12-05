@@ -54,7 +54,7 @@ env:
   TARGET_IMAGE_PREFIX: docker.io/baredevcontainer
   CONFIG_DIR: ${{ github.workspace }}/regsync
   # renovate: datasource=docker registryUrl=https://ghcr.io depName=regclient/regsync versioning=docker
-  REGSYNC_TAG: "v0.11.7@sha256:2dcbb388aa34d57c71f8675f14f8e906ecbc05c7d08816cc5c79079bf6b85def"
+  REGSYNC_TAG: "v0.12.0@sha256:f6d4b781d5159161958524d5212cb216ed802e66349ef6d616883f4d50414753"
 
 jobs:
   mirror:
