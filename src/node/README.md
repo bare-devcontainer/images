@@ -32,12 +32,12 @@ It provides the recommended configuration for this image, including security har
 <!-- tags:begin -->
 | Tags | Debian variant |
 |------|----------------|
-| `26.14.0-trixie`, `26-trixie`, `trixie`, `26.14.0`, `26` | trixie |
-| `26.14.0-bookworm`, `26-bookworm`, `bookworm` | bookworm |
-| `24.23.0-trixie`, `24-trixie`, `24.23.0`, `24` | trixie |
-| `24.23.0-bookworm`, `24-bookworm` | bookworm |
+| `26.15.0-trixie`, `26-trixie`, `trixie`, `26.15.0`, `26` | trixie |
+| `26.15.0-bookworm`, `26-bookworm`, `bookworm` | bookworm |
+| `24.24.0-trixie`, `24-trixie`, `24.24.0`, `24` | trixie |
+| `24.24.0-bookworm`, `24-bookworm` | bookworm |
 
-Tags are also published with a date suffix on each build (e.g., `26.14.0-trixie-<YYYYMMDD>`).
+Tags are also published with a date suffix on each build (e.g., `26.15.0-trixie-<YYYYMMDD>`).
 <!-- tags:end -->
 
 ## Installed software
