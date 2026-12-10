@@ -22,21 +22,21 @@ variants:
   - variant: "trixie"
     tags:
       # renovate: datasource=github-releases depName=astral-sh/uv versioning=semver
-      - "0.13.13-trixie"
+      - "0.13.14-trixie"
       # renovate: datasource=github-releases depName=astral-sh/uv versioning=semver
-      - "0.13.13"
+      - "0.13.14"
       - "trixie"
     debian_variant: "trixie"
     build_args:
       # renovate: datasource=github-releases depName=astral-sh/uv versioning=semver
-      UV_VERSION: "0.13.13"
+      UV_VERSION: "0.13.14"
 
   - variant: "bookworm"
     tags:
       # renovate: datasource=github-releases depName=astral-sh/uv versioning=semver
-      - "0.13.13-bookworm"
+      - "0.13.14-bookworm"
       - "bookworm"
     debian_variant: "bookworm"
     build_args:
       # renovate: datasource=github-releases depName=astral-sh/uv versioning=semver
-      UV_VERSION: "0.13.13"
+      UV_VERSION: "0.13.14"
