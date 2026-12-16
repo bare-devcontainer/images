@@ -16,7 +16,7 @@ variants:
       # renovate: datasource=gitea-tags registryUrl=https://codeberg.org depName=ziglang/zig versioning=semver
       ZIG_VERSION: "0.17.1"
       # renovate: datasource=github-tags depName=zigtools/zls versioning=semver
-      ZLS_VERSION: "0.17.0"
+      ZLS_VERSION: "0.17.1"
       # renovate: datasource=gitea-commits registryUrl=https://codeberg.org depName=ziglang/shell-completions
       SHELL_COMPLETIONS_COMMIT: "c2983a75dcbcaf3a1df74ab563a9bd3c8e7f448e"
 
@@ -31,7 +31,7 @@ variants:
       # renovate: datasource=gitea-tags registryUrl=https://codeberg.org depName=ziglang/zig versioning=semver
       ZIG_VERSION: "0.17.1"
       # renovate: datasource=github-tags depName=zigtools/zls versioning=semver
-      ZLS_VERSION: "0.17.0"
+      ZLS_VERSION: "0.17.1"
       # renovate: datasource=gitea-commits registryUrl=https://codeberg.org depName=ziglang/shell-completions
       SHELL_COMPLETIONS_COMMIT: "c2983a75dcbcaf3a1df74ab563a9bd3c8e7f448e"
 
