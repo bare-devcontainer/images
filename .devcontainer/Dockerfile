@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # check=error=true
 
-FROM ghcr.io/bare-devcontainer/debian:trixie-20261216@sha256:88feabd1d0f1c850962e74a8afe3b6d3ab0fdb798cbdfa28564d7281b20b05f2
+FROM ghcr.io/bare-devcontainer/debian:trixie-20261217@sha256:bae63a331fcb8155dce153797864ba4212282805d53c8303c5903cbd0255b907
 
 USER root
 
