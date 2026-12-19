@@ -15,6 +15,8 @@
 #                       request. For committing onto the head branch of a pull
 #                       request that already exists, so the branch is neither
 #                       created nor reset.
+#   --parent <sha>      Commit only while the branch still points at <sha>;
+#                       otherwise exit without committing.
 #
 # Paths default to every file the working tree adds, changes or deletes,
 # ignored files excluded; nothing to commit is not an error. The commits are
@@ -28,6 +30,7 @@ TITLE=""
 BODY=""
 BASE="main"
 OPEN_PR=true
+PARENT=""
 PATHS=()
 
 while [ "$#" -gt 0 ]; do
@@ -38,6 +41,7 @@ while [ "$#" -gt 0 ]; do
     --body-file) BODY=$(cat "${2:?Missing value for --body-file}"); shift 2 ;;
     --base) BASE="${2:?Missing value for --base}"; shift 2 ;;
     --no-pr) OPEN_PR=false; shift ;;
+    --parent) PARENT="${2:?Missing value for --parent}"; shift 2 ;;
     -*) echo "error: unknown option $1" >&2; exit 1 ;;
     *) PATHS+=("$1"); shift ;;
   esac
@@ -81,6 +85,10 @@ if [ "$OPEN_PR" = true ]; then
 fi
 
 HEAD_SHA=$(gh api "repos/${REPO}/git/ref/heads/${BRANCH}" --jq '.object.sha')
+if [ -n "$PARENT" ] && [ "$HEAD_SHA" != "$PARENT" ]; then
+  echo "Branch ${BRANCH} has moved from ${PARENT} to ${HEAD_SHA}; nothing committed." >&2
+  exit 0
+fi
 BASE_TREE=$(gh api "repos/${REPO}/git/commits/${HEAD_SHA}" --jq '.tree.sha')
 
 # base64 keeps binary files such as keyrings intact; --input avoids the

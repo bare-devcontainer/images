@@ -1,0 +1,151 @@
+name: Update Trusted Material on Pull Request
+
+# Commits the trust material that update-material.yml refreshed on a pull
+# request onto that pull request's head branch. The pull_request run cannot
+# authenticate as the housekeeper app, whose workload federation policy
+# trusts this workflow on main only, so it uploads the files as an artifact
+# and this workflow_run, which always runs main's copy, commits them.
+#
+# The artifact comes from a run of the pull request's own code, so it is
+# treated as data: fork pull requests are refused before any token exists,
+# the files are kept outside the checkout and never executed, and only the
+# paths the head commit's build.yaml declares as commit_to_pr materials are
+# committed, onto the head branch as long as it still points at the commit
+# the files were generated from.
+
+on:
+  workflow_run:
+    workflows: [Update Trusted Material]
+    types: [completed]
+
+permissions: {}
+cache-mode: none
+
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+
+concurrency:
+  group: update-material-pr-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  commit:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+      pull-requests: read
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    env:
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Resolve pull request
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          artifacts=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/artifacts?name=trusted-material" --jq '.total_count')
+          if [ "$artifacts" -eq 0 ]; then
+            echo "The run refreshed no trusted material."
+            echo "commit=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$HEAD_BRANCH" = "$DEFAULT_BRANCH" ]; then
+            echo "Refusing to commit onto the default branch ${DEFAULT_BRANCH}." >&2
+            exit 1
+          fi
+
+          numbers=$(gh api -X GET "repos/${GITHUB_REPOSITORY}/pulls" \
+              -f state=open -f head="${GITHUB_REPOSITORY_OWNER}:${HEAD_BRANCH}" \
+            | jq -r --arg sha "$HEAD_SHA" --arg repo "$GITHUB_REPOSITORY" \
+              '[.[] | select(.head.sha == $sha and .head.repo.full_name == $repo) | .number] | join(" ")')
+          if [ -z "$numbers" ]; then
+            echo "No open pull request has ${HEAD_BRANCH} at ${HEAD_SHA}; nothing to commit."
+            echo "commit=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "Committing for pull request(s) ${numbers}."
+          echo "commit=true" >> "$GITHUB_OUTPUT"
+
+      - name: Download refreshed files
+        if: steps.resolve.outputs.commit == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: trusted-material
+          path: ${{ runner.temp }}/trusted-material
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Check refreshed files
+        id: check
+        if: steps.resolve.outputs.commit == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PATHS_FILE: ${{ runner.temp }}/trusted-material-paths
+          STAGE_DIR: ${{ runner.temp }}/trusted-material
+        run: |
+          cd "$STAGE_DIR"
+          unexpected=$(find . -mindepth 1 ! -type f ! -type d -printf '%P\n')
+          if [ -n "$unexpected" ]; then
+            echo "The artifact holds entries that are not regular files:" >&2
+            echo "$unexpected" >&2
+            exit 1
+          fi
+
+          declare -A declared=()
+          : > "$PATHS_FILE"
+          while IFS= read -r -d '' path; do
+            if ! [[ "$path" =~ ^src/([A-Za-z0-9._-]+)/[A-Za-z0-9._-]+$ ]] || [[ "$path" == */.* ]]; then
+              echo "Refusing ${path}: not a file directly under an image directory." >&2
+              exit 1
+            fi
+            image="${BASH_REMATCH[1]}"
+            if [ -z "${declared[$image]+set}" ]; then
+              declared[$image]=$(gh api -H "Accept: application/vnd.github.raw+json" \
+                "repos/${GITHUB_REPOSITORY}/contents/src/${image}/build.yaml?ref=${HEAD_SHA}" \
+                | IMAGE="$image" yq '(.materials // [])[] | select(.commit_to_pr) | "src/" + strenv(IMAGE) + "/" + .path')
+            fi
+            if ! grep -qxF -- "$path" <<< "${declared[$image]}"; then
+              echo "Refusing ${path}: not a commit_to_pr material in src/${image}/build.yaml at ${HEAD_SHA}." >&2
+              exit 1
+            fi
+            printf '%s\0' "$path" >> "$PATHS_FILE"
+          done < <(find . -type f -printf '%P\0' | sort -z)
+
+      - name: Generate GitHub App Token
+        id: app-token
+        if: steps.resolve.outputs.commit == 'true'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ secrets.HOUSEKEEPER_CLIENT_ID }}
+          permission-contents: write
+
+      - name: Commit refreshed files
+        if: steps.resolve.outputs.commit == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PATHS_FILE: ${{ runner.temp }}/trusted-material-paths
+          STAGE_DIR: ${{ runner.temp }}/trusted-material
+        run: |
+          mapfile -d '' -t paths < "$PATHS_FILE"
+          cd "$STAGE_DIR"
+          bash "${GITHUB_WORKSPACE}/scripts/housekeeper-pr.sh" --no-pr \
+            --branch "$HEAD_BRANCH" \
+            --parent "$HEAD_SHA" \
+            --title "chore: update trusted material" \
+            "${paths[@]}"

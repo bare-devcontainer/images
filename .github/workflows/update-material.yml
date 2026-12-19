@@ -8,9 +8,9 @@ name: Update Trusted Material
 # workflow loops over every image, then does the git side once for
 # everything that changed: on schedule/dispatch it commits to a single
 # housekeeper branch and opens one pull request, and on pull_request
-# events it commits materials marked commit_to_pr directly to the PR's
-# head branch, so a version bump and its matching checksums land in a
-# single PR.
+# events it uploads the refreshed materials marked commit_to_pr as an
+# artifact, which update-material-pr.yml commits onto the PR's head branch,
+# so a version bump and its matching checksums land in a single PR.
 
 on:
   pull_request:
@@ -41,7 +41,6 @@ jobs:
     runs-on: ubuntu-slim
     timeout-minutes: 10
     env:
-      # PRs from forks don't have access to secrets.
       IS_FORK_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
     steps:
       - name: Checkout repository
@@ -69,32 +68,46 @@ jobs:
           done
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
 
+      - name: Stage refreshed files for the pull request
+        if: >-
+          github.event_name == 'pull_request' &&
+          steps.update.outputs.changed == 'true' && env.IS_FORK_PR != 'true'
+        env:
+          STAGE_DIR: ${{ runner.temp }}/trusted-material
+        run: |
+          mkdir -p "$STAGE_DIR"
+          git ls-files -z --modified --others --exclude-standard \
+            | xargs -0 cp --parents -t "$STAGE_DIR"
+
+      # update-material-pr.yml downloads this artifact by name and commits it
+      # onto the pull request's head branch.
+      - name: Upload refreshed files
+        if: >-
+          github.event_name == 'pull_request' &&
+          steps.update.outputs.changed == 'true' && env.IS_FORK_PR != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trusted-material
+          path: ${{ runner.temp }}/trusted-material
+          if-no-files-found: error
+          retention-days: 1
+
       - name: Generate GitHub App Token
         id: app-token
-        if: steps.update.outputs.changed == 'true' && env.IS_FORK_PR != 'true'
+        if: github.event_name != 'pull_request' && steps.update.outputs.changed == 'true'
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.HOUSEKEEPER_CLIENT_ID }}
           permission-contents: write
           permission-pull-requests: write
 
-      - name: Commit refreshed files
-        if: steps.update.outputs.changed == 'true' && env.IS_FORK_PR != 'true'
+      - name: Open pull request
+        if: github.event_name != 'pull_request' && steps.update.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          EVENT_NAME: ${{ github.event_name }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
-          if [ "$EVENT_NAME" = "pull_request" ]; then
-            # The files belong to the version bump that is already under
-            # review, so they go onto its own branch and open nothing.
-            bash scripts/housekeeper-pr.sh --no-pr \
-              --branch "${HEAD_REF}" \
-              --title "chore: update trusted material"
-          else
-            files=$(git diff --name-only | sed 's/^/- `/;s/$/`/')
-            bash scripts/housekeeper-pr.sh \
-              --branch housekeeper/update-material \
-              --title "chore: update trusted material" \
-              --body "Automated sync of trusted material."$'\n\n'"${files}"
-          fi
+          files=$(git diff --name-only | sed 's/^/- `/;s/$/`/')
+          bash scripts/housekeeper-pr.sh \
+            --branch housekeeper/update-material \
+            --title "chore: update trusted material" \
+            --body "Automated sync of trusted material."$'\n\n'"${files}"
