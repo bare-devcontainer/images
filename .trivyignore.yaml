@@ -283,7 +283,7 @@ vulnerabilities:
   - id: CVE-2026-56851
     paths:
       - "usr/local/bin/tofu-ls"
-    expired_at: 2026-11-30
+    expired_at: 2027-01-31
     statement: |
       OpenTofu Language Server 0.5.3, the latest release, depends on
       golang.org/x/text v0.39.0, and the fix is in v0.41.0. The upstream
@@ -294,7 +294,7 @@ vulnerabilities:
     paths:
       - "usr/local/bin/terraform-ls"
       - "usr/local/bin/tofu-ls"
-    expired_at: 2026-11-30
+    expired_at: 2027-01-31
     statement: |
       Terraform Language Server 0.39.1, the latest release, was built with Go
       1.26.8 and OpenTofu Language Server 0.5.3, the latest release, with Go
@@ -306,9 +306,111 @@ vulnerabilities:
   - id: CVE-2026-116587
     paths:
       - "usr/local/bin/tofu"
-    expired_at: 2026-11-30
+    expired_at: 2027-01-31
     statement: |
-      OpenTofu 1.13.2, the latest release, depends on github.com/go-jose/go-
+      OpenTofu 1.13.12, the latest release, depends on github.com/go-jose/go-
       jose/v4 v4.1.4, and the fix is in v4.1.6. OpenTofu carries v4.1.4 on the
-      v1.13 branch the next patch release comes from and on its development
-      branch, so no fixed release is available yet.
+      v1.13 branch the next patch release comes from, so no fixed patch release
+      is available yet. The development branch 1.14.0 comes from carries v4.1.6,
+      so the fix is expected in OpenTofu 1.14.0.
+  - id: CVE-2026-116591
+    paths:
+      - "usr/local/bin/tofu"
+    expired_at: 2027-01-31
+    statement: |
+      OpenTofu 1.13.12, the latest release, depends on
+      github.com/klauspost/compress v1.19.2, and the fix is in v1.20.2. OpenTofu
+      carries v1.19.2 on the v1.13 branch the next patch release comes from, so
+      no fixed patch release is available yet. The development branch 1.14.0
+      comes from carries v1.20.2, so the fix is expected in OpenTofu 1.14.0.
+
+  - id: CVE-2026-97044
+    paths:
+      - "usr/local/bin/terraform"
+      - "usr/local/bin/terraform-ls"
+      - "usr/local/bin/tofu"
+      - "usr/local/bin/tofu-ls"
+    expired_at: 2027-01-31
+    statement: |
+      OpenTofu 1.13.12, the latest release, depends on golang.org/x/net
+      v0.57.0, OpenTofu Language Server 0.5.3, the latest release, on v0.56.0,
+      and Terraform 1.17.3 and Terraform Language Server 0.39.1, the latest
+      releases, on v0.62.0. The fix is in v0.64.0. OpenTofu carries v0.57.0 on
+      the v1.13 branch and v0.60.0 on its development branch, the OpenTofu
+      Language Server development branch carries v0.56.0, and Terraform's v1.17
+      and development branches and the Terraform Language Server development
+      branch carry v0.62.0, so none has a fixed release yet. OpenTofu Language
+      Server, Terraform and Terraform Language Server also reach the same
+      package through the Go standard library they were built with, Go 1.26.0,
+      Go 1.26.11 and Go 1.26.8, where the fix is in Go 1.26.12 and Go 1.27.5.
+      The OpenTofu Language Server development branch declares go 1.26.0,
+      Terraform pins Go 1.26.11 on the v1.17 branch and Go 1.27.4 on its
+      development branch, and the Terraform Language Server development branch
+      pins Go 1.26.8, so none has a fixed release yet.
+
+  - id: CVE-2026-97047
+    paths:
+      - "usr/local/bin/terraform"
+      - "usr/local/bin/terraform-ls"
+      - "usr/local/bin/tofu"
+      - "usr/local/bin/tofu-ls"
+    expired_at: 2027-01-31
+    statement: |
+      OpenTofu 1.13.12, the latest release, depends on golang.org/x/net
+      v0.57.0, OpenTofu Language Server 0.5.3, the latest release, on v0.56.0,
+      and Terraform 1.17.3 and Terraform Language Server 0.39.1, the latest
+      releases, on v0.62.0. The fix is in v0.64.0. OpenTofu carries v0.57.0 on
+      the v1.13 branch and v0.60.0 on its development branch, the OpenTofu
+      Language Server development branch carries v0.56.0, and Terraform's v1.17
+      and development branches and the Terraform Language Server development
+      branch carry v0.62.0, so none has a fixed release yet. OpenTofu Language
+      Server, Terraform and Terraform Language Server also reach the same
+      package through the Go standard library they were built with, Go 1.26.0,
+      Go 1.26.11 and Go 1.26.8, where the fix is in Go 1.26.12 and Go 1.27.5.
+      The OpenTofu Language Server development branch declares go 1.26.0,
+      Terraform pins Go 1.26.11 on the v1.17 branch and Go 1.27.4 on its
+      development branch, and the Terraform Language Server development branch
+      pins Go 1.26.8, so none has a fixed release yet.
+
+  - id: CVE-2026-97048
+    paths:
+      - "usr/local/bin/terraform"
+      - "usr/local/bin/terraform-ls"
+      - "usr/local/bin/tofu-ls"
+    expired_at: 2027-01-31
+    statement: |
+      OpenTofu Language Server 0.5.3, Terraform 1.17.3 and Terraform Language
+      Server 0.39.1, the latest releases, were built with Go 1.26.0, Go 1.26.11
+      and Go 1.26.8. The fix is in Go 1.26.12 and Go 1.27.5. The OpenTofu
+      Language Server development branch declares go 1.26.0, Terraform pins Go
+      1.26.11 on the v1.17 branch and Go 1.27.4 on its development branch, and
+      the Terraform Language Server development branch pins Go 1.26.8, so none
+      has a fixed release yet.
+  - id: CVE-2026-97049
+    paths:
+      - "usr/local/bin/terraform"
+      - "usr/local/bin/terraform-ls"
+      - "usr/local/bin/tofu-ls"
+    expired_at: 2027-01-31
+    statement: |
+      OpenTofu Language Server 0.5.3, Terraform 1.17.3 and Terraform Language
+      Server 0.39.1, the latest releases, were built with Go 1.26.0, Go 1.26.11
+      and Go 1.26.8. The fix is in Go 1.26.12 and Go 1.27.5. The OpenTofu
+      Language Server development branch declares go 1.26.0, Terraform pins Go
+      1.26.11 on the v1.17 branch and Go 1.27.4 on its development branch, and
+      the Terraform Language Server development branch pins Go 1.26.8, so none
+      has a fixed release yet.
+  - id: CVE-2026-97053
+    paths:
+      - "usr/local/bin/terraform"
+      - "usr/local/bin/terraform-ls"
+      - "usr/local/bin/tofu-ls"
+    expired_at: 2027-01-31
+    statement: |
+      OpenTofu Language Server 0.5.3, Terraform 1.17.3 and Terraform Language
+      Server 0.39.1, the latest releases, were built with Go 1.26.0, Go 1.26.11
+      and Go 1.26.8. The fix is in Go 1.26.12 and Go 1.27.5. The OpenTofu
+      Language Server development branch declares go 1.26.0, Terraform pins Go
+      1.26.11 on the v1.17 branch and Go 1.27.4 on its development branch, and
+      the Terraform Language Server development branch pins Go 1.26.8, so none
+      has a fixed release yet.
