@@ -5,11 +5,11 @@ variants:
       - "trixie"
     build_args:
       # renovate: datasource=docker depName=debian versioning=debian
-      DEBIAN_TAG: "trixie-20261123@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2"
+      DEBIAN_TAG: "trixie-20261218@sha256:4d44a65b23080201406d042359e7c23e8a5937182770813944fab881e6fafd04"
 
   - variant: "bookworm"
     tags:
       - "bookworm"
     build_args:
       # renovate: datasource=docker depName=debian versioning=debian
-      DEBIAN_TAG: "bookworm-20261123@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75"
+      DEBIAN_TAG: "bookworm-20261218@sha256:b67460dbc208490b4a9bc304fbf64bdbba683ac535343686e2fe5639eeffd9e6"
