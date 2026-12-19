@@ -18,7 +18,7 @@ paths:
 For example:
 
 ```dockerfile
-FROM debian:trixie-20261123@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
+FROM debian:trixie-20261218@sha256:4d44a65b23080201406d042359e7c23e8a5937182770813944fab881e6fafd04
 
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
