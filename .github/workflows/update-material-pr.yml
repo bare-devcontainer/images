@@ -47,11 +47,6 @@ jobs:
       HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
       HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
       - name: Resolve pull request
         id: resolve
         env:
@@ -126,6 +121,12 @@ jobs:
             fi
             printf '%s\0' "$path" >> "$PATHS_FILE"
           done < <(find . -type f -printf '%P\0' | sort -z)
+
+      - name: Checkout repository
+        if: steps.resolve.outputs.commit == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Generate GitHub App Token
         id: app-token
