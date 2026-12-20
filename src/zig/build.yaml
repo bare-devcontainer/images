@@ -73,7 +73,7 @@ variants:
       - "master"
     debian_variant: "trixie"
     build_args:
-      ZIG_VERSION: "0.18.0-dev.1831+81d360e8c"
+      ZIG_VERSION: "0.18.0-dev.1851+6d8f45aa1"
       ZLS_VERSION: "0.18.0-dev.79+ceb8d3f6"
       # renovate: datasource=gitea-commits registryUrl=https://codeberg.org depName=ziglang/shell-completions
       SHELL_COMPLETIONS_COMMIT: "c2983a75dcbcaf3a1df74ab563a9bd3c8e7f448e"
