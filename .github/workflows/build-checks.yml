@@ -259,7 +259,7 @@ jobs:
       # Holds the debian image check-base built, for the builder below to
       # resolve the ghcr.io base of the language image to.
       registry:
-        image: registry:3.1.4@sha256:5899cc96578f6bebce9d7cf8a910ced5f15b42ca5914544d2552ba8e89cfb92a
+        image: registry:3.1.5@sha256:4462e9291b968e7103f505f94c7613450e6939a5e74809470b3984353f116e8e
         ports:
           - 5000:5000
     env:
