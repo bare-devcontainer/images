@@ -348,30 +348,6 @@ vulnerabilities:
       development branch, and the Terraform Language Server development branch
       pins Go 1.26.8, so none has a fixed release yet.
 
-  - id: CVE-2026-97047
-    paths:
-      - "usr/local/bin/terraform"
-      - "usr/local/bin/terraform-ls"
-      - "usr/local/bin/tofu"
-      - "usr/local/bin/tofu-ls"
-    expired_at: 2027-01-31
-    statement: |
-      OpenTofu 1.13.12, the latest release, depends on golang.org/x/net
-      v0.57.0, OpenTofu Language Server 0.5.3, the latest release, on v0.56.0,
-      and Terraform 1.17.3 and Terraform Language Server 0.39.1, the latest
-      releases, on v0.62.0. The fix is in v0.64.0. OpenTofu carries v0.57.0 on
-      the v1.13 branch and v0.60.0 on its development branch, the OpenTofu
-      Language Server development branch carries v0.56.0, and Terraform's v1.17
-      and development branches and the Terraform Language Server development
-      branch carry v0.62.0, so none has a fixed release yet. OpenTofu Language
-      Server, Terraform and Terraform Language Server also reach the same
-      package through the Go standard library they were built with, Go 1.26.0,
-      Go 1.26.11 and Go 1.26.8, where the fix is in Go 1.26.12 and Go 1.27.5.
-      The OpenTofu Language Server development branch declares go 1.26.0,
-      Terraform pins Go 1.26.11 on the v1.17 branch and Go 1.27.4 on its
-      development branch, and the Terraform Language Server development branch
-      pins Go 1.26.8, so none has a fixed release yet.
-
   - id: CVE-2026-97048
     paths:
       - "usr/local/bin/terraform"
